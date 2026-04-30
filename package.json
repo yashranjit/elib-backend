@@ -1,0 +1,22 @@
+{
+  "name": "elib",
+  "version": "1.0.0",
+  "description": "e-library",
+  "keywords": [
+    "rest",
+    "api",
+    "express"
+  ],
+  "license": "ISC",
+  "author": "Yashwanth N <yashalex03@gmail.com>",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  }
+}
