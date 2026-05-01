@@ -1,12 +1,16 @@
 import app from "./src/app.js";
 import { config } from "./src/config/config.js";
+import connectDB from "./src/config/db.js";
 
-const startServer = () => {
-  const port = config.port || 3000;
+const startServer = async () => {
+   // connect database
+   await connectDB();
 
-  app.listen(port, () => {
-    console.log(`Listening on port ${port}`);
-  });
+   const port = config.port;
+
+   app.listen(port, () => {
+      console.log(`Listening on port ${port}`);
+   });
 };
 
 startServer();
