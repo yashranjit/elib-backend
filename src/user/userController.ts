@@ -1,9 +1,14 @@
 import type { Request, Response, NextFunction } from "express";
 import createHttpError from "http-errors";
 import userModel from "./userModel.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import type { User } from "./userTypes.js";
+import { config } from "../config/config.js";
 
 const createUser = async (req: Request, res: Response, next: NextFunction) => {
    const { name, email, password } = req.body;
+
    // validation
    if (!name || !email || !password) {
       const error = createHttpError(400, "All fields are required");
@@ -11,15 +16,69 @@ const createUser = async (req: Request, res: Response, next: NextFunction) => {
    }
 
    // Database call
+   try {
+      const user = await userModel.findOne({ email });
+      if (user) {
+         const error = createHttpError(
+            400,
+            "User already exists with this email",
+         );
+         return next(error);
+      }
+   } catch (err) {
+      return next(createHttpError(500, "Error while getting user"));
+   }
 
-   const user = await userModel.findOne({ email });
-   if (user) {
-      const error = createHttpError(400, "User already exists with this email");
-      return next(error);
-   }  
-   
+   // password -> hash
+   const hashedPassword = await bcrypt.hash(password, 10);
+   let newUser: User;
+   try {
+      newUser = await userModel.create({
+         name,
+         email,
+         password: hashedPassword,
+      });
+   } catch (err) {
+      return next(createHttpError(500, "Error while creating user"));
+   }
+
+   // token
+   try {
+      const token = jwt.sign({ sub: newUser._id }, config.jwtSecret as string, {
+         expiresIn: "7d",
+      });
+
+      res.status(201).json({ accessToken: token });
+   } catch (err) {
+      return next(createHttpError(500, "Error signing token"));
+   }
 
    res.json({ message: "User created." });
 };
 
-export { createUser };
+const loginUser = async (req: Request, res: Response, next: NextFunction) => {
+   const { email, password } = req.body;
+
+   if (!email || !password) {
+      return next(createHttpError(400, "All fields are required"));
+   }
+
+   const user = await userModel.findOne({ email });
+   if (!user) {
+      return next(createHttpError(400, "User not found"));
+   }
+
+   const isMatch = await bcrypt.compare(password, user.password);
+
+   if (!isMatch) {
+      return next(createHttpError(400, "Username or password is incorrect"));
+   }
+
+   const token = jwt.sign({ sub: user._id }, config.jwtSecret as string, {
+      expiresIn: "7d",
+   });
+
+   res.json({ accessToken: token });
+};
+
+export { createUser, loginUser };
