@@ -2,8 +2,8 @@ import multer from "multer";
 import { Router } from "express";
 import {
    createBook,
+   deleteBook,
    getSingleBook,
-   helloBook,
    listBooks,
    updateBook,
 } from "./bookController.js";
@@ -30,8 +30,11 @@ bookRouter.post(
    ]),
    createBook,
 );
+
+// if complete resource is changed then use put
+// if there are minor changes then use patch
 bookRouter.patch(
-   "/",
+   "/:bookId",
    authenticate,
    upload.fields([
       { name: "coverImage", maxCount: 1 },
@@ -41,7 +44,6 @@ bookRouter.patch(
 );
 bookRouter.get("/", listBooks);
 bookRouter.get("/:bookId", getSingleBook);
-
-bookRouter.get("/getthem", authenticate, helloBook);
+bookRouter.delete("/:bookId", authenticate, deleteBook);
 
 export default bookRouter;

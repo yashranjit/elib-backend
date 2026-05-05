@@ -217,10 +217,36 @@ export const getSingleBook = async (
    }
 };
 
-export const helloBook = async (
-   req: Request,
+export const deleteBook = async (
+   req: AuthRequest,
    res: Response,
    next: NextFunction,
 ) => {
-   res.json({ message: "Hello" });
+   const userId = req.userId;
+   const bookId = req.params.bookId;
+   if (!userId) {
+      return next(createHttpError(401, "Unauthorized"));
+   }
+   try {
+      const book = await bookModel.findOne({ _id: bookId! });
+      if (!book) {
+         return next(createHttpError(404, "Book not found"));
+      }
+
+      if (book.author.toString() !== userId) {
+         return next(createHttpError(403, "Unauthorized"));
+      }
+      await cloudinary.uploader
+         .destroy(book.file.public_id, {
+            resource_type: "raw",
+         })
+         .catch(() => {});
+      await cloudinary.uploader
+         .destroy(book.coverImage.public_id)
+         .catch(() => {});
+      await bookModel.deleteOne({ _id: bookId! });
+      res.sendStatus(204);
+   } catch (err) {
+      return next(createHttpError(500, "Error deleting book"));
+   }
 };
