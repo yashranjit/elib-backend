@@ -185,6 +185,21 @@ export const updateBook = async (
    }
 };
 
+export const listBooks = async (
+   req: AuthRequest,
+   res: Response,
+   next: NextFunction,
+) => {
+   try {
+      // for optimization add pagination
+      const books = await bookModel.find();
+
+      res.json(books);
+   } catch (err) {
+      return next(createHttpError(500, "Error getting books"));
+   }
+};
+
 export const helloBook = async (
    req: Request,
    res: Response,

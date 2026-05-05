@@ -1,7 +1,11 @@
 import multer from "multer";
 import { Router } from "express";
-import { createBook, helloBook } from "./bookController.js";
-//import authenticate from "../middlewares/authenticate.js";
+import {
+   createBook,
+   helloBook,
+   listBooks,
+   updateBook,
+} from "./bookController.js";
 import path from "path";
 import { fileURLToPath } from "url";
 import authenticate from "../middlewares/authenticate.js";
@@ -25,16 +29,17 @@ bookRouter.post(
    ]),
    createBook,
 );
+bookRouter.patch(
+   "/",
+   authenticate,
+   upload.fields([
+      { name: "coverImage", maxCount: 1 },
+      { name: "file", maxCount: 1 },
+   ]),
+   updateBook,
+);
+bookRouter.get("/", listBooks);
 
 bookRouter.get("/getthem", authenticate, helloBook);
-// bookRouter.patch(
-//    "/:bookId",
-//    authenticate,
-//    upload.fields([
-//       { name: "coverImage", maxCount: 1 },
-//       { name: "file", maxCount: 1 },
-//    ]),
-//    updateBook,
-// );
 
 export default bookRouter;
