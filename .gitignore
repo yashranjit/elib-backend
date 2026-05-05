@@ -7,6 +7,13 @@ yarn-error.log*
 lerna-debug.log*
 
 public
+!public/
+public/*
+!public/data/
+public/data/*
+!public/data/uploads/
+public/data/uploads/*
+!public/data/uploads/.gitkeep
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
