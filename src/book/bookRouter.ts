@@ -2,6 +2,7 @@ import multer from "multer";
 import { Router } from "express";
 import {
    createBook,
+   getSingleBook,
    helloBook,
    listBooks,
    updateBook,
@@ -39,6 +40,7 @@ bookRouter.patch(
    updateBook,
 );
 bookRouter.get("/", listBooks);
+bookRouter.get("/:bookId", getSingleBook);
 
 bookRouter.get("/getthem", authenticate, helloBook);
 

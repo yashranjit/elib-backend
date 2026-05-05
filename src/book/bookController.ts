@@ -200,6 +200,23 @@ export const listBooks = async (
    }
 };
 
+export const getSingleBook = async (
+   req: AuthRequest,
+   res: Response,
+   next: NextFunction,
+) => {
+   const bookId = req.params.bookId;
+   try {
+      const book = await bookModel.findOne({ _id: bookId! });
+      if (!book) {
+         return next(createHttpError(404, "Book not found"));
+      }
+      res.json(book);
+   } catch (err) {
+      return next(createHttpError(500, "Error while getting book"));
+   }
+};
+
 export const helloBook = async (
    req: Request,
    res: Response,
